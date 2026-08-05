@@ -12,6 +12,13 @@ WASM-integrated tests are located in the `tests/` directory.
 
 ---
 
+## Ironwood (NU6.3) compatibility
+
+Address formats and encodings are unchanged by Ironwood.
+- Unified Addresses that contain an Orchard receiver continue to parse and encode identically.
+- After NU6.3 activation, funds sent to an Orchard receiver are delivered into the Ironwood shielded pool (Orchard is withdraw-only).
+- This library remains a pure address parser; it does not perform pool routing or migration.
+
 ## Installation and Build
 
 To set up the project from a clean system:

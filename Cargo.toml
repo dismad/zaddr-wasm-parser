@@ -1,12 +1,12 @@
 [package]
 name = "zaddr_wasm_parser"
-version = "0.1.0"
+version = "0.2.0"  # bumped for Ironwood-era deps
 edition = "2021"
 description = "WASM wrapper around the official Rust zcash_address library for parsing and validating Zcash Unified Addresses."
-repository = "https://github.com/ruzcash/zaddr_wasm_parser"
+repository = "https://github.com/dismad/zaddr-wasm-parser"
 license = "MIT OR Apache-2.0"
 categories = ["cryptography::cryptocurrencies", "encoding"]
-keywords = ["zcash", "address", "sapling", "unified"]
+keywords = ["zcash", "address", "sapling", "unified", "ironwood"]
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -14,8 +14,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 wasm-bindgen = "0.2"
 serde-wasm-bindgen = "0.6"
-zcash_address = "0.7.0"
-zcash_protocol = "0.5.1"
+zcash_address = "0.13.0"
+zcash_protocol = "0.10"
 regex = "1.11"
 serde = { version = "1.0", features = ["derive"] }
 
