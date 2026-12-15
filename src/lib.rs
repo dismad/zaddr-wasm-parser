@@ -5,7 +5,9 @@ use wasm_bindgen::prelude::*;
 extern crate alloc;
 
 use zcash_address::{
-    unified::{Address as UnifiedAddress, Container, Encoding, Receiver},
+    unified::{
+        Address as UnifiedAddress, Container, Encoding, Receiver, Revision, Uitem,
+    },
     ConversionError, ParseError, ToAddress, TryFromAddress, ZcashAddress,
 };
 use zcash_protocol::consensus::NetworkType;
@@ -92,20 +94,24 @@ pub struct AddressReceivers {
     p2sh: Option<String>,
     sapling: Option<String>,
     orchard: Option<String>,
+    pq: Option<String>,
 }
 
 impl AddressReceivers {
     pub fn p2pkh(&self) -> Option<&str> {
-        self.p2pkh.as_ref().map(|x| x.as_str())
+        self.p2pkh.as_deref()
     }
     pub fn p2sh(&self) -> Option<&str> {
-        self.p2sh.as_ref().map(|x| x.as_str())
+        self.p2sh.as_deref()
     }
     pub fn sapling(&self) -> Option<&str> {
-        self.sapling.as_ref().map(|x| x.as_str())
+        self.sapling.as_deref()
     }
     pub fn orchard(&self) -> Option<&str> {
-        self.orchard.as_ref().map(|x| x.as_str())
+        self.orchard.as_deref()
+    }
+    pub fn pq(&self) -> Option<&str> {
+        self.pq.as_deref()
     }
 }
 
@@ -116,7 +122,6 @@ impl TryFromAddress for AddressReceivers {
         _: NetworkType,
         _: [u8; 64],
     ) -> Result<Self, ConversionError<Self::Error>> {
-        // Sprout is legacy; no modern receivers.
         Ok(AddressReceivers::default())
     }
 
@@ -168,12 +173,26 @@ impl TryFromAddress for AddressReceivers {
                     ua_receivers.sapling = Some(ZcashAddress::from_sapling(net, d).encode())
                 }
                 Receiver::Orchard(d) => {
-                    // Ironwood reuses Orchard receivers / key material.
-                    ua_receivers.orchard = UnifiedAddress::try_from_items(vec![Receiver::Orchard(d)])
-                        .ok()
-                        .map(|ua| ZcashAddress::from_unified(net, ua).encode())
+                    ua_receivers.orchard = UnifiedAddress::try_from_items(
+                        Revision::R0,
+                        vec![Uitem::Data(Receiver::Orchard(d))],
+                    )
+                    .ok()
+                    .map(|ua| ZcashAddress::from_unified(net, ua).encode())
                 }
-                Receiver::Unknown { .. } => {}
+                Receiver::PqP2sh(pq) => {
+                    // R2 required for typecode 0x04 (produces tu/tutest)
+                    ua_receivers.pq = UnifiedAddress::try_from_items(
+                        Revision::R2,
+                        vec![Uitem::Data(Receiver::PqP2sh(pq))],
+                    )
+                    .ok()
+                    .map(|ua| ZcashAddress::from_unified(net, ua).encode())
+                }
+                Receiver::Unknown { typecode, data } => {
+                    let hex = data.iter().map(|b| format!("{:02x}", b)).collect::<String>();
+                    ua_receivers.pq = Some(format!("unknown:0x{:02x}:{}", typecode, hex));
+                }
             }
         }
         Ok(ua_receivers)
