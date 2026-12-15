@@ -1,6 +1,18 @@
 {
-  "private": true,
+  "name": "@dismad/zaddr-wasm-parser",
+  "version": "0.3.0",
+  "description": "WASM wrapper for zcash_address with NU8 PQ/Bonsai support",
+  "main": "zaddr_wasm_parser.js",
+  "types": "zaddr_wasm_parser.d.ts",
+  "files": [
+    "zaddr_wasm_parser.js",
+    "zaddr_wasm_parser.d.ts",
+    "zaddr_wasm_parser_bg.wasm",
+    "zaddr_wasm_parser_bg.js",
+    "zaddr_wasm_parser_bg.d.ts"
+  ],
+  "license": "MIT OR Apache-2.0",
   "scripts": {
-    "build": "wasm-pack build"
+    "build": "wasm-pack build --target bundler"
   }
 }
